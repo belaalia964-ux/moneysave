@@ -238,6 +238,20 @@
     </div>
   </div>
 
+  <!-- Modal Kelola Kategori -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-display font-bold text-lg text-slate-900">Kelola Kategori</h3>
+        <button type="button" onclick="closeCategoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Ganti nama atau hapus kategori. Transaksi dan pos yang memakainya ikut diperbarui.</p>
+      <ul id="categoryManagerList" class="divide-y divide-slate-100 overflow-y-auto -mx-1 px-1"></ul>
+    </div>
+  </div>
+
   <!-- Header / Navbar -->
   <header class="app-header bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -479,7 +493,10 @@
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="txCategory" class="block text-xs font-semibold text-slate-500">Kategori</label>
-                <button type="button" onclick="toggleNewCategoryBox()" class="text-xs font-semibold text-brand-700 hover:underline">+ Kategori Baru</button>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="openCategoryModal()" class="text-xs font-semibold text-slate-500 hover:text-brand-700 hover:underline">Edit / Hapus</button>
+                  <button type="button" onclick="toggleNewCategoryBox()" class="text-xs font-semibold text-brand-700 hover:underline">+ Kategori Baru</button>
+                </div>
               </div>
               <select id="txCategory" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
@@ -490,6 +507,14 @@
                   class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
                 <button type="button" onclick="addCustomCategory()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Tambah</button>
               </div>
+            </div>
+
+            <!-- Sumber Pos (khusus uang keluar) -->
+            <div id="txBudgetField" class="hidden">
+              <label for="txBudget" class="block text-xs font-semibold text-slate-500 mb-1.5">Pakai uang dari pos</label>
+              <select id="txBudget"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+              <p id="txBudgetHint" class="text-[11px] text-slate-400 mt-1"></p>
             </div>
 
             <!-- Keterangan -->
@@ -512,13 +537,13 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
               <h2 class="font-display font-bold text-lg text-slate-900">Riwayat Transaksi</h2>
-              <p class="text-xs text-slate-500">Filter berdasarkan tipe, kategori, atau kata kunci</p>
+              <p class="text-xs text-slate-500">Filter berdasarkan tipe, kategori, pos, atau kata kunci</p>
             </div>
             <span id="filteredSummaryBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Menampilkan 0 data</span>
           </div>
 
           <!-- Bar Filter & Pencarian -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
               <input type="text" id="filterSearch" oninput="renderTransactionsTable()" placeholder="Cari keterangan..."
@@ -533,6 +558,10 @@
             <select id="filterCategory" onchange="renderTransactionsTable()"
               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="all">Semua Kategori</option>
+            </select>
+            <select id="filterBudget" onchange="renderTransactionsTable()" aria-label="Filter pos"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">Semua Pos</option>
             </select>
           </div>
 
@@ -565,7 +594,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Alokasi Pos Anggaran (Budgeting Pots)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Tentukan batas anggaran per pos; realisasi dihitung otomatis dari transaksi keluar pada kategori terkait.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Tentukan batas anggaran per pos; realisasi dihitung dari uang keluar yang kamu ambil dari pos tersebut.</p>
           </div>
         </div>
 
@@ -584,6 +613,7 @@
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Kategori Terkait</label>
                 <select id="budgetCategory" required
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                <p class="text-[11px] text-slate-400 mt-1">Saat mencatat uang keluar dengan kategori ini, pos ini dipilih otomatis (tetap bisa diganti).</p>
               </div>
 
               <div>
@@ -610,6 +640,16 @@
 
           <!-- Daftar Kartu Pos Anggaran -->
           <div id="budgetCardsGrid" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 content-start"></div>
+        </div>
+
+        <!-- Evaluasi: pos yang paling sering dipakai -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
+          <div class="mb-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pos yang paling sering kamu pakai</h3>
+            <p id="posUsageSub" class="text-xs text-slate-500">Diurutkan dari yang paling sering diambil untuk uang keluar</p>
+          </div>
+          <div id="posUsageInsight" class="hidden text-sm text-brand-800 bg-brand-50 border border-brand-200/70 rounded-xl px-4 py-3 mb-5 leading-relaxed"></div>
+          <div id="posUsageList" class="space-y-5"></div>
         </div>
       </section>
 
@@ -982,10 +1022,12 @@
     function renderAll() {
       renderPeriodControls();
       populateCategorySelects();
+      populateBudgetSelects();
       renderSummaryCards();
       renderTransactionsTable();
       renderRecentTransactions();
       renderBudgets();
+      renderPosUsage();
       renderGoals();
       renderCharts();
       lucide.createIcons();
@@ -1031,8 +1073,78 @@
       filterCategory.innerHTML = `<option value="all">Semua Kategori</option>` +
         appState.categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
 
-      filterCategory.value = currentFilter;
+      filterCategory.value = appState.categories.includes(currentFilter) ? currentFilter : 'all';
     }
+
+    // ---------- Sumber pos untuk uang keluar ----------
+    let posTouched = false; // true jika pengguna memilih pos sendiri
+
+    function suggestPosForCategory(cat) {
+      const b = appState.budgets.find(b => b.category === cat);
+      return b ? b.id : '';
+    }
+
+    // Pos yang dipakai sebuah transaksi keluar ('' = tidak dari pos mana pun).
+    // Transaksi lama (sebelum ada pilihan pos) mengikuti kategori terkait.
+    function resolvePos(tx) {
+      if (tx.type !== 'expense') return '';
+      if (typeof tx.budgetId === 'string') {
+        return appState.budgets.some(b => b.id === tx.budgetId) ? tx.budgetId : '';
+      }
+      return suggestPosForCategory(tx.category);
+    }
+
+    function posName(id) {
+      const b = appState.budgets.find(b => b.id === id);
+      return b ? b.name : '';
+    }
+
+    function populateBudgetSelects() {
+      const sel = document.getElementById('txBudget');
+      const filter = document.getElementById('filterBudget');
+      const cur = sel.value;
+      const curFilter = filter.value || 'all';
+      const opts = appState.budgets.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
+
+      sel.innerHTML = '<option value="">Tidak dari pos mana pun</option>' + opts;
+      sel.disabled = appState.budgets.length === 0;
+      if (posTouched && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+      else sel.value = suggestPosForCategory(document.getElementById('txCategory').value);
+
+      filter.innerHTML = '<option value="all">Semua Pos</option><option value="__none">Tanpa pos</option>' + opts;
+      filter.value = [...filter.options].some(o => o.value === curFilter) ? curFilter : 'all';
+
+      updateBudgetField();
+    }
+
+    function updateBudgetField() {
+      const isExpense = document.querySelector('input[name="txType"]:checked').value === 'expense';
+      document.getElementById('txBudgetField').classList.toggle('hidden', !isExpense);
+      const hint = document.getElementById('txBudgetHint');
+      const id = document.getElementById('txBudget').value;
+
+      if (appState.budgets.length === 0) {
+        hint.textContent = 'Belum ada pos. Bikin dulu di tab Alokasi Pos & Target.';
+        return;
+      }
+      if (!id) {
+        hint.textContent = 'Uang keluar ini tidak dihitung ke pos mana pun.';
+        return;
+      }
+      const b = appState.budgets.find(b => b.id === id);
+      const { remaining } = calculateBudgetUsage(b);
+      hint.textContent = remaining >= 0
+        ? `Sisa pagu pos ini: ${formatRupiah(remaining)}`
+        : `Pos ini sudah lewat pagu ${formatRupiah(Math.abs(remaining))}`;
+    }
+
+    document.querySelectorAll('input[name="txType"]').forEach(r => r.addEventListener('change', updateBudgetField));
+    document.getElementById('txBudget').addEventListener('change', () => { posTouched = true; updateBudgetField(); });
+    document.getElementById('txCategory').addEventListener('change', (e) => {
+      if (posTouched) return;
+      document.getElementById('txBudget').value = suggestPosForCategory(e.target.value);
+      updateBudgetField();
+    });
 
     function toggleNewCategoryBox() {
       const box = document.getElementById('newCategoryBox');
@@ -1062,6 +1174,176 @@
       showToast(`Kategori “${name}” ditambahkan.`);
     }
 
+    // ---------- Kelola kategori (edit & hapus) ----------
+    let catEditingIndex = -1;
+    let catDeletingIndex = -1;
+
+    function categoryUsage(name) {
+      return {
+        txCount: appState.transactions.filter(t => t.category === name).length,
+        budgetCount: appState.budgets.filter(b => b.category === name).length
+      };
+    }
+
+    function openCategoryModal() {
+      catEditingIndex = -1;
+      catDeletingIndex = -1;
+      renderCategoryManager();
+      const modal = document.getElementById('categoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoryModal() {
+      const modal = document.getElementById('categoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCategoryManager() {
+      const list = document.getElementById('categoryManagerList');
+      list.innerHTML = appState.categories.map((cat, i) => {
+        const { txCount, budgetCount } = categoryUsage(cat);
+        const usage = [txCount ? `${txCount} transaksi` : '', budgetCount ? `${budgetCount} pos` : ''].filter(Boolean).join(' dan ') || 'Belum dipakai';
+
+        if (i === catEditingIndex) {
+          return `
+            <li class="py-2.5">
+              <label for="catEditInput" class="sr-only">Nama baru untuk ${escapeHtml(cat)}</label>
+              <div class="flex gap-2">
+                <input type="text" id="catEditInput" value="${escapeHtml(cat)}" maxlength="40"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();saveCategoryRename(${i})} if(event.key==='Escape'){event.stopPropagation();cancelCategoryAction()}"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <button type="button" onclick="saveCategoryRename(${i})" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Simpan</button>
+                <button type="button" onclick="cancelCategoryAction()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+              </div>
+            </li>`;
+        }
+
+        if (i === catDeletingIndex) {
+          const others = appState.categories.filter((_, j) => j !== i);
+          const fallback = others.includes('Lainnya') ? 'Lainnya' : others[0];
+          const used = txCount + budgetCount > 0;
+          return `
+            <li class="py-3">
+              <div class="rounded-xl bg-rose-50 p-3 space-y-2.5">
+                <p class="text-sm text-rose-700 font-semibold">Hapus kategori “${escapeHtml(cat)}”?</p>
+                ${used ? `
+                  <div>
+                    <label for="catMoveTarget" class="block text-xs text-slate-600 mb-1">${usage} memakai kategori ini. Pindahkan ke:</label>
+                    <select id="catMoveTarget" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                      ${others.map(o => `<option value="${escapeHtml(o)}" ${o === fallback ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                    </select>
+                  </div>` : '<p class="text-xs text-slate-600">Kategori ini belum dipakai, jadi aman dihapus.</p>'}
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="cancelCategoryAction()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-white">Batal</button>
+                  <button type="button" onclick="deleteCategory(${i})" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">Hapus kategori</button>
+                </div>
+              </div>
+            </li>`;
+        }
+
+        return `
+          <li class="flex items-center gap-2 py-2.5">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(cat)}</p>
+              <p class="text-[11px] text-slate-400">${usage}</p>
+            </div>
+            <button type="button" onclick="startEditCategory(${i})" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50 transition" title="Ganti nama" aria-label="Ganti nama ${escapeHtml(cat)}">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="startDeleteCategory(${i})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus" aria-label="Hapus ${escapeHtml(cat)}">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </li>`;
+      }).join('');
+      lucide.createIcons();
+
+      const input = document.getElementById('catEditInput');
+      if (input) { input.focus(); input.select(); }
+    }
+
+    function startEditCategory(i) {
+      catEditingIndex = i;
+      catDeletingIndex = -1;
+      renderCategoryManager();
+    }
+
+    function startDeleteCategory(i) {
+      if (appState.categories.length <= 1) {
+        showToast('Minimal harus ada satu kategori.', 'error');
+        return;
+      }
+      catDeletingIndex = i;
+      catEditingIndex = -1;
+      renderCategoryManager();
+    }
+
+    function cancelCategoryAction() {
+      catEditingIndex = -1;
+      catDeletingIndex = -1;
+      renderCategoryManager();
+    }
+
+    function saveCategoryRename(i) {
+      const oldName = appState.categories[i];
+      const newName = document.getElementById('catEditInput').value.trim();
+      if (!newName) {
+        showToast('Nama kategori tidak boleh kosong.', 'error');
+        return;
+      }
+      if (newName === oldName) { cancelCategoryAction(); return; }
+      const clash = appState.categories.some((c, j) => j !== i && c.toLowerCase() === newName.toLowerCase());
+      if (clash) {
+        showToast(`Kategori “${newName}” sudah ada.`, 'error');
+        return;
+      }
+
+      appState.categories[i] = newName;
+      appState.transactions.forEach(t => { if (t.category === oldName) t.category = newName; });
+      appState.budgets.forEach(b => { if (b.category === oldName) b.category = newName; });
+      const filter = document.getElementById('filterCategory');
+      if (filter.value === oldName) filter.value = 'all';
+
+      saveState();
+      catEditingIndex = -1;
+      renderAll();
+      renderCategoryManager();
+      showToast(`Kategori diganti jadi “${newName}”.`);
+    }
+
+    function deleteCategory(i) {
+      const name = appState.categories[i];
+      if (appState.categories.length <= 1) return;
+      const targetEl = document.getElementById('catMoveTarget');
+      const target = targetEl ? targetEl.value : null;
+      const { txCount, budgetCount } = categoryUsage(name);
+
+      if (target) {
+        // Transaksi lama yang belum punya pilihan pos dikunci ke pos-nya sekarang dulu,
+        // supaya pindah kategori tidak menggeser pemakaian pos.
+        appState.transactions.forEach(t => {
+          if (t.category !== name) return;
+          if (t.type === 'expense' && typeof t.budgetId !== 'string') t.budgetId = resolvePos(t);
+          t.category = target;
+        });
+        appState.budgets.forEach(b => { if (b.category === name) b.category = target; });
+      }
+      appState.categories.splice(i, 1);
+
+      saveState();
+      catDeletingIndex = -1;
+      renderAll();
+      renderCategoryManager();
+      showToast(target && txCount + budgetCount > 0
+        ? `“${name}” dihapus, isinya dipindah ke “${target}”.`
+        : `Kategori “${name}” dihapus.`);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('categoryModal').classList.contains('hidden')) closeCategoryModal();
+    });
+
     // 2. Manajemen Transaksi
     document.getElementById('transactionForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1070,6 +1352,7 @@
       const amount = parseFloat(document.getElementById('txAmount').value);
       const category = document.getElementById('txCategory').value;
       const note = document.getElementById('txNote').value.trim();
+      const budgetId = type === 'expense' ? document.getElementById('txBudget').value : '';
 
       if (!date || isNaN(amount) || amount <= 0 || !note) {
         showToast('Mohon lengkapi seluruh data transaksi dengan benar.', 'error');
@@ -1078,7 +1361,7 @@
 
       if (editingTxId) {
         const tx = appState.transactions.find(t => t.id === editingTxId);
-        if (tx) Object.assign(tx, { type, date, amount, category, note });
+        if (tx) Object.assign(tx, { type, date, amount, category, note, budgetId });
         saveState();
         cancelEditTransaction();
         renderAll();
@@ -1092,10 +1375,12 @@
         date,
         amount,
         category,
-        note
+        note,
+        budgetId
       };
 
       appState.transactions.unshift(newTx);
+      posTouched = false;
       saveState();
       renderAll();
 
@@ -1119,6 +1404,9 @@
       document.getElementById('txAmount').value = tx.amount;
       document.getElementById('txCategory').value = tx.category;
       document.getElementById('txNote').value = tx.note;
+      document.getElementById('txBudget').value = resolvePos(tx);
+      posTouched = true;
+      updateBudgetField();
       document.getElementById('txFormTitle').textContent = 'Edit Transaksi';
       document.getElementById('txFormSub').textContent = 'Ubah data lalu simpan perubahannya';
       document.getElementById('txSubmitLabel').textContent = 'Simpan Perubahan';
@@ -1137,6 +1425,9 @@
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
       document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      posTouched = false;
+      document.getElementById('txBudget').value = suggestPosForCategory(document.getElementById('txCategory').value);
+      updateBudgetField();
     }
 
     function deleteTransaction(id) {
@@ -1153,13 +1444,15 @@
       const search = document.getElementById('filterSearch').value.toLowerCase().trim();
       const typeFilter = document.getElementById('filterType').value;
       const catFilter = document.getElementById('filterCategory').value;
+      const posFilter = document.getElementById('filterBudget').value;
 
       const sorted = periodTransactions().sort((a, b) => new Date(b.date) - new Date(a.date));
       const filtered = sorted.filter(tx => {
         const matchType = typeFilter === 'all' || tx.type === typeFilter;
         const matchCat = catFilter === 'all' || tx.category === catFilter;
         const matchSearch = !search || tx.note.toLowerCase().includes(search) || tx.category.toLowerCase().includes(search);
-        return matchType && matchCat && matchSearch;
+        const matchPos = posFilter === 'all' || (tx.type === 'expense' && resolvePos(tx) === (posFilter === '__none' ? '' : posFilter));
+        return matchType && matchCat && matchSearch && matchPos;
       });
 
       document.getElementById('filteredSummaryBadge').textContent = `Menampilkan ${filtered.length} transaksi`;
@@ -1179,6 +1472,7 @@
 
       tbody.innerHTML = filtered.map(tx => {
         const isIncome = tx.type === 'income';
+        const pos = isIncome ? '' : posName(resolvePos(tx));
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 whitespace-nowrap text-slate-600 text-xs sm:text-sm">${formatDateID(tx.date)}</td>
@@ -1186,6 +1480,7 @@
               <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">
                 ${escapeHtml(tx.category)}
               </span>
+              ${isIncome ? '' : `<span class="block text-[11px] mt-1 ${pos ? 'text-brand-700 font-semibold' : 'text-slate-400'}">${pos ? `dari pos ${escapeHtml(pos)}` : 'tanpa pos'}</span>`}
             </td>
             <td class="py-3 px-4 text-slate-800 font-medium">${escapeHtml(tx.note)}</td>
             <td class="py-3 px-4 whitespace-nowrap text-right font-semibold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
@@ -1229,7 +1524,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(tx.note)}</p>
-                <p class="text-xs text-slate-500">${escapeHtml(tx.category)} • ${formatDateID(tx.date)}</p>
+                <p class="text-xs text-slate-500">${escapeHtml(tx.category)}${!isIncome && posName(resolvePos(tx)) ? ` • pos ${escapeHtml(posName(resolvePos(tx)))}` : ''} • ${formatDateID(tx.date)}</p>
               </div>
             </div>
             <span class="text-sm font-bold whitespace-nowrap ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
@@ -1286,7 +1581,10 @@
     });
 
     function deleteBudget(id) {
-      showConfirm('Hapus Pos Anggaran', 'Pos anggaran ini akan dihapus. Data transaksi tetap tersimpan.', () => {
+      showConfirm('Hapus Pos Anggaran', 'Pos anggaran ini akan dihapus. Transaksi yang memakai pos ini tetap tersimpan, tapi tercatat sebagai tanpa pos.', () => {
+        appState.transactions.forEach(t => {
+          if (t.type === 'expense' && resolvePos(t) === id) t.budgetId = '';
+        });
         appState.budgets = appState.budgets.filter(b => b.id !== id);
         saveState();
         renderAll();
@@ -1300,12 +1598,11 @@
         ? (totalIncome * Number(budget.value)) / 100
         : Number(budget.value);
 
-      const spent = periodTransactions()
-        .filter(t => t.type === 'expense' && t.category === budget.category)
-        .reduce((sum, t) => sum + Number(t.amount), 0);
+      const used = periodTransactions().filter(t => t.type === 'expense' && resolvePos(t) === budget.id);
+      const spent = used.reduce((sum, t) => sum + Number(t.amount), 0);
 
       const pct = limit > 0 ? Math.round((spent / limit) * 100) : (spent > 0 ? 100 : 0);
-      return { limit, spent, remaining: limit - spent, pct };
+      return { limit, spent, remaining: limit - spent, pct, count: used.length };
     }
 
     function renderBudgets() {
@@ -1319,7 +1616,7 @@
       }
 
       grid.innerHTML = appState.budgets.map(b => {
-        const { limit, spent, remaining, pct } = calculateBudgetUsage(b);
+        const { limit, spent, remaining, pct, count } = calculateBudgetUsage(b);
         const clampedWidth = Math.min(pct, 100);
 
         let barColor = 'bg-emerald-500';
@@ -1370,24 +1667,97 @@
                 <span class="font-bold ${remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(Math.abs(remaining))}</span>
               </div>
             </div>
-            <div class="mt-1 text-[11px] text-slate-400 text-right">Total Alokasi: ${formatRupiah(limit)}</div>
+            <div class="mt-1 flex justify-between text-[11px] text-slate-400">
+              <span>${count ? `Dipakai ${count}× periode ini` : 'Belum dipakai periode ini'}</span>
+              <span>Total Alokasi: ${formatRupiah(limit)}</span>
+            </div>
           </div>
         `;
       }).join('');
 
       // Ringkasan singkat di tab Overview
       overviewList.innerHTML = appState.budgets.slice(0, 4).map(b => {
-        const { limit, spent, pct } = calculateBudgetUsage(b);
+        const { limit, spent, pct, count } = calculateBudgetUsage(b);
         const barColor = pct > 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
         return `
           <div>
             <div class="flex justify-between text-xs font-medium mb-1">
-              <span class="text-slate-700 font-semibold">${escapeHtml(b.name)} <span class="text-slate-400 font-normal">(${escapeHtml(b.category)})</span></span>
+              <span class="text-slate-700 font-semibold">${escapeHtml(b.name)} <span class="text-slate-400 font-normal">(${count}× dipakai)</span></span>
               <span class="text-slate-600">${formatRupiah(spent)} / ${formatRupiah(limit)} (${pct}%)</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(pct, 100)}%"></div>
             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3b. Evaluasi: pos mana yang paling sering dipakai
+    function getPosUsage() {
+      const expenses = periodTransactions().filter(t => t.type === 'expense');
+      const rows = new Map();
+      appState.budgets.forEach(b => rows.set(b.id, { id: b.id, name: b.name, count: 0, total: 0, cats: {} }));
+      rows.set('', { id: '', name: 'Tanpa pos', count: 0, total: 0, cats: {} });
+      expenses.forEach(t => {
+        const r = rows.get(resolvePos(t));
+        r.count++;
+        r.total += Number(t.amount);
+        r.cats[t.category] = (r.cats[t.category] || 0) + 1;
+      });
+      const list = [...rows.values()]
+        .filter(r => r.id !== '' || r.count > 0)
+        .sort((a, b) => b.count - a.count || b.total - a.total);
+      return {
+        list,
+        totalCount: expenses.length,
+        totalAmount: expenses.reduce((s, t) => s + Number(t.amount), 0)
+      };
+    }
+
+    function renderPosUsage() {
+      const listEl = document.getElementById('posUsageList');
+      const insightEl = document.getElementById('posUsageInsight');
+      const periodLabel = selectedPeriod === 'all' ? 'semua waktu' : formatMonthLabel(selectedPeriod);
+      document.getElementById('posUsageSub').textContent = `Uang keluar ${periodLabel}, diurutkan dari pos yang paling sering diambil`;
+      insightEl.classList.add('hidden');
+
+      if (appState.budgets.length === 0) {
+        listEl.innerHTML = emptyState('m-koin', 'Bikin pos dulu, lalu pilih pos saat mencatat uang keluar. Pemakaiannya muncul di sini.', 'w-12 h-12');
+        return;
+      }
+      const { list, totalCount, totalAmount } = getPosUsage();
+      if (totalCount === 0) {
+        listEl.innerHTML = emptyState('m-koin', 'Belum ada uang keluar di periode ini.', 'w-12 h-12');
+        return;
+      }
+
+      const top = list[0];
+      const unused = list.filter(r => r.id && r.count === 0).map(r => r.name);
+      let insight = top.id
+        ? `Paling sering kamu ambil dari pos <strong>${escapeHtml(top.name)}</strong>: ${top.count} dari ${totalCount} transaksi keluar (${formatRupiah(top.total)}).`
+        : `Kebanyakan uang keluar (${top.count} dari ${totalCount}) belum diambil dari pos mana pun.`;
+      if (unused.length) insight += ` Belum dipakai: ${unused.map(escapeHtml).join(', ')}.`;
+      insightEl.innerHTML = insight;
+      insightEl.classList.remove('hidden');
+
+      const maxCount = Math.max(...list.map(r => r.count), 1);
+      listEl.innerHTML = list.map(r => {
+        const share = totalAmount > 0 ? Math.round((r.total / totalAmount) * 100) : 0;
+        const topCats = Object.entries(r.cats).sort((a, b) => b[1] - a[1]).slice(0, 3)
+          .map(([c, n]) => `${escapeHtml(c)} (${n}×)`).join(', ');
+        return `
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-1.5">
+              <span class="text-sm font-semibold ${r.id ? 'text-slate-800' : 'text-slate-500'}">${escapeHtml(r.name)}
+                <span class="ml-1 text-xs font-medium text-slate-400">${r.count ? `${r.count}× dipakai` : 'belum dipakai'}</span>
+              </span>
+              <span class="text-xs text-slate-600"><strong class="text-slate-800">${formatRupiah(r.total)}</strong> (${share}% dari uang keluar)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${r.id ? 'bg-brand-500' : 'bg-slate-300'} rounded-full transition-all duration-500" style="width: ${Math.round((r.count / maxCount) * 100)}%"></div>
+            </div>
+            ${topCats ? `<p class="text-[11px] text-slate-500 mt-1.5">Paling sering untuk: ${topCats}</p>` : ''}
           </div>
         `;
       }).join('');
@@ -1465,7 +1835,8 @@
           date: todayStr,
           amount: addVal,
           category: 'Tabungan/Investasi',
-          note: `Alokasi target: ${goal.name}`
+          note: `Alokasi target: ${goal.name}`,
+          budgetId: suggestPosForCategory('Tabungan/Investasi')
         });
       }
 
@@ -1712,7 +2083,7 @@
         return;
       }
 
-      const headers = ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Keterangan'];
+      const headers = ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Pos', 'Nominal (Rp)', 'Keterangan'];
       const rows = [...appState.transactions]
         .sort((a, b) => new Date(b.date) - new Date(a.date))
         .map(t => [
@@ -1720,6 +2091,7 @@
           t.date,
           t.type === 'income' ? 'Uang Masuk' : 'Uang Keluar',
           `"${String(t.category).replace(/"/g, '""')}"`,
+          `"${String(t.type === 'expense' ? posName(resolvePos(t)) : '').replace(/"/g, '""')}"`,
           t.amount,
           `"${String(t.note).replace(/"/g, '""')}"`
         ]);
@@ -1800,7 +2172,7 @@
         const header = rows[0].map(h => h.trim().toLowerCase());
         const col = (...names) => header.findIndex(h => names.some(n => h.startsWith(n)));
         const iId = col('id'), iDate = col('tanggal', 'date'), iType = col('tipe', 'type'),
-              iCat = col('kategori', 'category'), iAmt = col('nominal', 'amount', 'jumlah'), iNote = col('keterangan', 'note', 'catatan');
+              iCat = col('kategori', 'category'), iAmt = col('nominal', 'amount', 'jumlah'), iNote = col('keterangan', 'note', 'catatan'), iPos = col('pos');
         if (iDate < 0 || iType < 0 || iAmt < 0) {
           showToast('Kolom Tanggal, Tipe, dan Nominal tidak ditemukan. Gunakan file hasil Ekspor CSV.', 'error');
           return;
@@ -1820,11 +2192,17 @@
           if (!/^[\w-]{1,60}$/.test(id)) id = `tx-imp-${Date.now()}-${idx}`;
           if (existingIds.has(id)) { dupes++; return; }
           existingIds.add(id);
-          incoming.push({
+          const tx = {
             id, type, date, amount,
             category: (iCat >= 0 && String(r[iCat] || '').trim()) || 'Lainnya',
             note: (iNote >= 0 && String(r[iNote] || '').trim()) || '-'
-          });
+          };
+          if (iPos >= 0 && type === 'expense') {
+            const name = String(r[iPos] || '').trim().toLowerCase();
+            const b = appState.budgets.find(b => b.name.toLowerCase() === name);
+            tx.budgetId = b ? b.id : '';
+          }
+          incoming.push(tx);
         });
 
         if (incoming.length === 0) {
