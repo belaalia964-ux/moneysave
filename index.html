@@ -238,6 +238,54 @@
     </div>
   </div>
 
+  <!-- Modal Isi / Tarik Saldo Pos -->
+  <div id="posMoveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="posMoveTitle" class="font-display font-bold text-lg text-slate-900">Isi Pos</h3>
+        <button type="button" onclick="closePosMoveModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <div class="rounded-xl bg-brand-50 px-3 py-2">
+          <p id="posMoveFromLabel" class="text-[11px] text-brand-700">Dari saldo utama</p>
+          <p id="posMoveFromValue" class="font-display font-bold text-brand-800">Rp 0</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 px-3 py-2">
+          <p id="posMoveToLabel" class="text-[11px] text-slate-500">Ke pos</p>
+          <p id="posMoveToValue" class="font-display font-bold text-slate-800">Rp 0</p>
+        </div>
+      </div>
+      <form id="posMoveForm" class="space-y-4">
+        <input type="hidden" id="posMoveId" />
+        <input type="hidden" id="posMoveType" />
+        <div>
+          <label for="posMoveAmount" class="block text-xs font-semibold text-slate-500 mb-1.5">Nominal (Rp)</label>
+          <input type="number" id="posMoveAmount" min="1" step="any" required placeholder="Contoh: 500000"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button type="button" id="posMoveAllBtn" onclick="fillPosMoveAll()" class="mt-1.5 text-xs font-semibold text-brand-700 hover:underline">Pakai semua</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="posMoveDate" class="block text-xs font-semibold text-slate-500 mb-1.5">Tanggal</label>
+            <input type="date" id="posMoveDate" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label for="posMoveNote" class="block text-xs font-semibold text-slate-500 mb-1.5">Catatan (opsional)</label>
+            <input type="text" id="posMoveNote" placeholder="Contoh: Gajian"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closePosMoveModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" id="posMoveSubmit" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">Isi Pos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Kelola Kategori -->
   <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 max-h-[85vh] flex flex-col">
@@ -358,21 +406,21 @@
       <!-- Sisa Saldo Bersih -->
       <div class="group balance-card relative overflow-hidden text-white rounded-2xl p-5 shadow-sm">
         <div class="relative flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold text-white/80">Sisa Saldo Bersih</span>
+          <span id="cardNetLabel" class="text-xs font-semibold text-white/80">Sisa Saldo Bersih</span>
           <svg class="mascot w-12 h-12 shrink-0 -my-1.5" aria-hidden="true"><use href="#m-celengan"/></svg>
         </div>
         <div id="cardNetBalance" class="relative font-display font-bold text-xl sm:text-2xl text-white">Rp 0</div>
-        <p id="cardUnallocatedNote" class="relative text-xs text-white/80 mt-1">Bebas dialokasikan: Rp 0</p>
+        <p id="cardUnallocatedNote" class="relative text-xs text-white/80 mt-1">Saldo utama: Rp 0</p>
       </div>
 
       <!-- Dana Teralokasi (Pos + Target) -->
       <div class="group bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs hover:shadow-md transition">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold text-slate-500">Dana Teralokasi</span>
+          <span class="text-xs font-semibold text-slate-500">Saldo di Pos</span>
           <svg class="mascot w-12 h-12 shrink-0 -my-1.5" aria-hidden="true"><use href="#m-tunas"/></svg>
         </div>
         <div id="cardAllocatedFunds" class="font-display font-bold text-xl sm:text-2xl text-slate-900">Rp 0</div>
-        <p id="cardAllocatedSub" class="text-xs text-slate-500 mt-1">Anggaran Pos + Progres Target</p>
+        <p id="cardAllocatedSub" class="text-xs text-slate-500 mt-1">Total saldo semua pos</p>
       </div>
     </section>
 
@@ -414,8 +462,8 @@
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Status Pos Anggaran</h3>
-              <p class="text-xs text-slate-500">Serapan dana keluar dibanding pagu tiap pos</p>
+              <h3 class="font-display font-bold text-base text-slate-900">Saldo Pos</h3>
+              <p class="text-xs text-slate-500">Saldo tiap pos sekarang dan uang keluar dari pos di periode ini</p>
             </div>
             <button onclick="switchTab('budget-goals')" class="text-xs font-semibold text-brand-700 hover:underline">Kelola Pos →</button>
           </div>
@@ -589,51 +637,46 @@
     <!-- ===================================================================== -->
     <div id="view-budget-goals" class="tab-view hidden space-y-8">
 
-      <!-- Bagian A: Alokasi Pos Anggaran (Budgeting Pots) -->
+      <!-- Bagian A: Pos (kantong saldo) -->
       <section class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Alokasi Pos Anggaran (Budgeting Pots)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Tentukan batas anggaran per pos; realisasi dihitung dari uang keluar yang kamu ambil dari pos tersebut.</p>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Alokasi Pos</h2>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-2xl">Tiap pos punya saldo sendiri. Isi pos dari saldo utama; uang keluar yang diambil dari pos langsung mengurangi saldonya.</p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200/70 px-4 py-2.5 shadow-xs">
+            <p class="text-[11px] font-semibold text-slate-500">Saldo utama (belum masuk pos)</p>
+            <p id="mainBalanceValue" class="font-display font-bold text-lg text-slate-900">Rp 0</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Form Tambah Pos Alokasi -->
+          <!-- Form Tambah Pos -->
           <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs h-fit">
-            <h3 class="font-display font-bold text-base text-slate-900 mb-4">Buat Pos Alokasi Baru</h3>
+            <h3 class="font-display font-bold text-base text-slate-900 mb-4">Buat Pos Baru</h3>
             <form id="budgetForm" class="space-y-3.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Pos Anggaran</label>
-                <input type="text" id="budgetName" required placeholder="Contoh: Operasional Kantor"
+                <label for="budgetName" class="block text-xs font-semibold text-slate-500 mb-1">Nama Pos</label>
+                <input type="text" id="budgetName" required placeholder="Contoh: Makan Harian"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Kategori Terkait</label>
+                <label for="budgetCategory" class="block text-xs font-semibold text-slate-500 mb-1">Kategori Terkait</label>
                 <select id="budgetCategory" required
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
                 <p class="text-[11px] text-slate-400 mt-1">Saat mencatat uang keluar dengan kategori ini, pos ini dipilih otomatis (tetap bisa diganti).</p>
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Metode Alokasi</label>
-                <select id="budgetMode" onchange="toggleBudgetModeHint()"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                  <option value="nominal">Nominal Tetap (Rp)</option>
-                  <option value="percent">Persentase dari Total Uang Masuk (%)</option>
-                </select>
-              </div>
-
-              <div>
-                <label id="budgetValueLabel" class="block text-xs font-semibold text-slate-500 mb-1">Nilai Alokasi (Rp)</label>
-                <input type="number" id="budgetValue" min="1" step="any" required placeholder="Contoh: 2000000"
+                <label for="budgetInitial" class="block text-xs font-semibold text-slate-500 mb-1">Isi Awal (Rp, opsional)</label>
+                <input type="number" id="budgetInitial" min="0" step="any" placeholder="Contoh: 1500000"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
-                <p id="budgetModeHint" class="text-[11px] text-slate-400 mt-1">Masukkan batas maksimal pengeluaran untuk pos ini.</p>
+                <p id="budgetInitialHint" class="text-[11px] text-slate-400 mt-1">Dipindah dari saldo utama.</p>
               </div>
 
               <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
-                + Tambah Pos Anggaran
+                + Buat Pos
               </button>
             </form>
           </div>
@@ -659,7 +702,7 @@
       <section class="space-y-4">
         <div>
           <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Capaian Target Keuangan (Financial Goals)</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Tetapkan target dana darurat, pembelian aset, atau modal ekspansi dan pantau progresnya.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Tetapkan target lalu tautkan ke pos, supaya progresnya selalu sama dengan saldo pos itu.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -680,6 +723,13 @@
               </div>
 
               <div>
+                <label for="goalBudget" class="block text-xs font-semibold text-slate-500 mb-1">Tautkan ke Pos</label>
+                <select id="goalBudget" onchange="toggleGoalInitialField()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                <p id="goalBudgetHint" class="text-[11px] text-slate-400 mt-1">Progres target mengikuti saldo pos. Kalau pos dipakai, progresnya ikut berkurang.</p>
+              </div>
+
+              <div id="goalInitialField">
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Dana Awal Tersedia (Rp)</label>
                 <input type="number" id="goalCurrentAmount" min="0" step="any" value="0"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
@@ -736,8 +786,30 @@
         categories: [...DEFAULT_CATEGORIES],
         transactions: [],
         budgets: [],
-        goals: []
+        goals: [],
+        posMoves: []
       };
+    }
+
+    // Lengkapi data lama agar cocok dengan model pos bersaldo
+    function normalizeState(st) {
+      if (!Array.isArray(st.posMoves)) st.posMoves = [];
+      const fresh = st.budgets.filter(b => b.kind !== 'pot');
+      if (fresh.length) {
+        const byCat = {};
+        st.budgets.forEach(b => { if (!(b.category in byCat)) byCat[b.category] = b.id; });
+        fresh.forEach(b => { b.kind = 'pot'; b.legacyOffset = 0; });
+        // Pengeluaran lama yang belum punya pilihan pos dikunci ke pos-nya,
+        // lalu dianggap sudah "terbayar" supaya saldo pos mulai dari Rp 0, bukan minus.
+        st.transactions.forEach(t => {
+          if (t.type !== 'expense' || typeof t.budgetId === 'string') return;
+          const id = byCat[t.category] || '';
+          t.budgetId = id;
+          const b = fresh.find(b => b.id === id);
+          if (b) b.legacyOffset += Number(t.amount);
+        });
+      }
+      return st;
     }
 
     let appState = loadState();
@@ -753,7 +825,7 @@
           return initial;
         }
         const parsed = JSON.parse(raw);
-        return isValidState(parsed) ? parsed : getDefaultState();
+        return isValidState(parsed) ? normalizeState(parsed) : getDefaultState();
       } catch (e) {
         console.error('Gagal membaca localStorage:', e);
         return getDefaultState();
@@ -814,7 +886,7 @@
             try {
               const parsed = JSON.parse(raw);
               if (isValidState(parsed)) {
-                appState = parsed;
+                appState = normalizeState(parsed);
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
                 renderAll();
                 loaded = true;
@@ -991,18 +1063,9 @@
       const totalExpense = expenses.reduce((sum, t) => sum + Number(t.amount), 0);
       const netBalance = totalIncome - totalExpense;
 
-      // Total anggaran teralokasi pada pos
-      const totalBudgetAllocated = appState.budgets.reduce((sum, b) => {
-        const limit = b.mode === 'percent' ? (totalIncome * Number(b.value)) / 100 : Number(b.value);
-        return sum + limit;
-      }, 0);
-
-      // Total dana terkumpul di target capaian
-      const totalGoalSaved = appState.goals.reduce((sum, g) => sum + Number(g.currentAmount), 0);
-
-      const totalAllocated = totalBudgetAllocated + totalGoalSaved;
-      const unallocated = netBalance - totalGoalSaved;
       const allTimeBalance = appState.transactions.reduce((sum, t) => sum + (t.type === 'income' ? 1 : -1) * Number(t.amount), 0);
+      const totalPosBalance = appState.budgets.reduce((sum, b) => sum + posBalance(b.id), 0);
+      const mainBalance = allTimeBalance - totalPosBalance;
 
       return {
         totalIncome,
@@ -1010,11 +1073,9 @@
         netBalance,
         incomeCount: incomes.length,
         expenseCount: expenses.length,
-        totalBudgetAllocated,
-        totalGoalSaved,
-        totalAllocated,
-        unallocated,
-        allTimeBalance
+        allTimeBalance,
+        totalPosBalance,
+        mainBalance
       };
     }
 
@@ -1023,6 +1084,7 @@
       renderPeriodControls();
       populateCategorySelects();
       populateBudgetSelects();
+      populateGoalBudgetSelect();
       renderSummaryCards();
       renderTransactionsTable();
       renderRecentTransactions();
@@ -1046,12 +1108,16 @@
       netEl.textContent = formatRupiah(m.netBalance);
       netEl.className = `relative font-display font-bold text-xl sm:text-2xl ${m.netBalance < 0 ? 'text-amber-200' : 'text-white'}`;
 
-      document.getElementById('cardUnallocatedNote').textContent = selectedPeriod === 'all'
-        ? `Di luar tabungan target: ${formatRupiah(m.unallocated)}`
-        : `Saldo semua waktu: ${formatRupiah(m.allTimeBalance)}`;
+      document.getElementById('cardNetLabel').textContent = selectedPeriod === 'all' ? 'Total Saldo' : 'Sisa Saldo Bulan Ini';
+      document.getElementById('cardUnallocatedNote').textContent = `Saldo utama (di luar pos): ${formatRupiah(m.mainBalance)}`;
 
-      document.getElementById('cardAllocatedFunds').textContent = formatRupiah(m.totalAllocated);
-      document.getElementById('cardAllocatedSub').textContent = `Pos: ${formatRupiah(m.totalBudgetAllocated)} • Target: ${formatRupiah(m.totalGoalSaved)}`;
+      document.getElementById('cardAllocatedFunds').textContent = formatRupiah(m.totalPosBalance);
+      document.getElementById('cardAllocatedSub').textContent = appState.budgets.length
+        ? `Tersebar di ${appState.budgets.length} pos`
+        : 'Belum ada pos';
+      document.getElementById('mainBalanceValue').textContent = formatRupiah(m.mainBalance);
+      document.getElementById('mainBalanceValue').classList.toggle('text-rose-600', m.mainBalance < 0);
+      document.getElementById('budgetInitialHint').textContent = `Dipindah dari saldo utama (sekarang ${formatRupiah(m.mainBalance)}).`;
     }
 
     // Isi Dropdown Kategori
@@ -1123,6 +1189,8 @@
       const hint = document.getElementById('txBudgetHint');
       const id = document.getElementById('txBudget').value;
 
+      hint.classList.remove('text-rose-600');
+      hint.classList.add('text-slate-400');
       if (appState.budgets.length === 0) {
         hint.textContent = 'Belum ada pos. Bikin dulu di tab Alokasi Pos & Target.';
         return;
@@ -1131,12 +1199,15 @@
         hint.textContent = 'Uang keluar ini tidak dihitung ke pos mana pun.';
         return;
       }
-      const b = appState.budgets.find(b => b.id === id);
-      const { remaining } = calculateBudgetUsage(b);
-      hint.textContent = remaining >= 0
-        ? `Sisa pagu pos ini: ${formatRupiah(remaining)}`
-        : `Pos ini sudah lewat pagu ${formatRupiah(Math.abs(remaining))}`;
+      const bal = posBalance(id, editingTxId);
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      hint.classList.toggle('text-rose-600', amount > bal);
+      hint.classList.toggle('text-slate-400', amount <= bal);
+      if (!amount) hint.textContent = `Saldo pos ini: ${formatRupiah(bal)}`;
+      else if (amount <= bal) hint.textContent = `Saldo pos ${formatRupiah(bal)}, sisa ${formatRupiah(bal - amount)} setelah transaksi ini`;
+      else hint.textContent = `Saldo pos cuma ${formatRupiah(bal)}, kurang ${formatRupiah(amount - bal)}`;
     }
+    document.getElementById('txAmount').addEventListener('input', updateBudgetField);
 
     document.querySelectorAll('input[name="txType"]').forEach(r => r.addEventListener('change', updateBudgetField));
     document.getElementById('txBudget').addEventListener('change', () => { posTouched = true; updateBudgetField(); });
@@ -1341,7 +1412,9 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('categoryModal').classList.contains('hidden')) closeCategoryModal();
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('categoryModal').classList.contains('hidden')) closeCategoryModal();
+      if (!document.getElementById('posMoveModal').classList.contains('hidden')) closePosMoveModal();
     });
 
     // 2. Manajemen Transaksi
@@ -1359,6 +1432,20 @@
         return;
       }
 
+      const commit = () => commitTransaction({ type, date, amount, category, note, budgetId });
+      if (budgetId) {
+        const bal = posBalance(budgetId, editingTxId);
+        if (amount > bal) {
+          showConfirm('Saldo pos tidak cukup',
+            `Saldo pos “${posName(budgetId)}” cuma ${formatRupiah(bal)}. Kalau tetap dicatat, saldo pos jadi minus ${formatRupiah(amount - bal)}. Isi pos dulu atau pilih pos lain kalau mau tetap rapi.`,
+            commit);
+          return;
+        }
+      }
+      commit();
+    });
+
+    function commitTransaction({ type, date, amount, category, note, budgetId }) {
       if (editingTxId) {
         const tx = appState.transactions.find(t => t.id === editingTxId);
         if (tx) Object.assign(tx, { type, date, amount, category, note, budgetId });
@@ -1386,8 +1473,11 @@
 
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
-      showToast(`Transaksi ${type === 'income' ? 'masuk' : 'keluar'} berhasil dicatat.`);
-    });
+      updateBudgetField();
+      showToast(budgetId
+        ? `Uang keluar dicatat. Saldo pos “${posName(budgetId)}” sekarang ${formatRupiah(posBalance(budgetId))}.`
+        : `Transaksi ${type === 'income' ? 'masuk' : 'keluar'} berhasil dicatat.`);
+    }
 
     let editingTxId = null;
 
@@ -1535,159 +1625,249 @@
       }).join('');
     }
 
-    // 3. Alokasi Pos Anggaran (Budgeting Pots)
-    function toggleBudgetModeHint() {
-      const mode = document.getElementById('budgetMode').value;
-      const label = document.getElementById('budgetValueLabel');
-      const hint = document.getElementById('budgetModeHint');
-      const input = document.getElementById('budgetValue');
+    // 3. Pos bersaldo (mirip kantong)
+    // Saldo pos = isi − tarik − uang keluar yang diambil dari pos (+ penyesuaian data lama).
+    function posBalance(id, excludeTxId = null) {
+      const b = appState.budgets.find(b => b.id === id);
+      if (!b) return 0;
+      let bal = Number(b.legacyOffset) || 0;
+      appState.posMoves.forEach(m => {
+        if (m.budgetId === id) bal += (m.type === 'in' ? 1 : -1) * Number(m.amount);
+      });
+      appState.transactions.forEach(t => {
+        if (t.id !== excludeTxId && t.type === 'expense' && resolvePos(t) === id) bal -= Number(t.amount);
+      });
+      return bal;
+    }
 
-      if (mode === 'percent') {
-        label.textContent = 'Persentase Alokasi (%)';
-        input.placeholder = 'Contoh: 20';
-        hint.textContent = 'Pagu dihitung otomatis berdasarkan persentase dari Total Uang Masuk.';
-      } else {
-        label.textContent = 'Nilai Alokasi (Rp)';
-        input.placeholder = 'Contoh: 2000000';
-        hint.textContent = 'Masukkan batas maksimal pengeluaran untuk pos ini.';
+    function mainBalance() {
+      return getFinancialMetrics().mainBalance;
+    }
+
+    function posPeriodUsage(id) {
+      const used = periodTransactions().filter(t => t.type === 'expense' && resolvePos(t) === id);
+      return { spent: used.reduce((s, t) => s + Number(t.amount), 0), count: used.length };
+    }
+
+    function posHistory(id) {
+      const moves = appState.posMoves.filter(m => m.budgetId === id).map(m => ({
+        kind: 'move', id: m.id, date: m.date, sign: m.type === 'in' ? 1 : -1, amount: Number(m.amount),
+        label: m.note || (m.type === 'in' ? 'Isi dari saldo utama' : 'Tarik ke saldo utama')
+      }));
+      const spends = appState.transactions.filter(t => t.type === 'expense' && resolvePos(t) === id).map(t => ({
+        kind: 'tx', id: t.id, date: t.date, sign: -1, amount: Number(t.amount), label: t.note
+      }));
+      const b = appState.budgets.find(b => b.id === id);
+      if (b && Number(b.legacyOffset) > 0) {
+        moves.push({ kind: 'legacy', id: 'legacy', date: '', sign: 1, amount: Number(b.legacyOffset), label: 'Penyesuaian: pemakaian sebelum ada saldo pos' });
       }
+      return [...moves, ...spends].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+    }
+
+    function addPosMove(budgetId, type, amount, date, note) {
+      appState.posMoves.push({ id: 'pm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), budgetId, type, amount, date, note });
     }
 
     document.getElementById('budgetForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('budgetName').value.trim();
       const category = document.getElementById('budgetCategory').value;
-      const mode = document.getElementById('budgetMode').value;
-      const value = parseFloat(document.getElementById('budgetValue').value);
+      const initial = parseFloat(document.getElementById('budgetInitial').value) || 0;
 
-      if (!name || isNaN(value) || value <= 0) {
-        showToast('Masukkan nama pos dan nilai alokasi yang valid.', 'error');
+      if (!name) {
+        showToast('Masukkan nama pos.', 'error');
+        return;
+      }
+      if (appState.budgets.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+        showToast(`Pos “${name}” sudah ada.`, 'error');
+        return;
+      }
+      if (initial < 0) {
+        showToast('Isi awal tidak boleh minus.', 'error');
+        return;
+      }
+      const main = mainBalance();
+      if (initial > main) {
+        showToast(`Saldo utama cuma ${formatRupiah(main)}. Catat uang masuk dulu atau kecilkan isi awal.`, 'error');
         return;
       }
 
-      appState.budgets.push({
-        id: 'bg-' + Date.now(),
-        name,
-        category,
-        mode,
-        value
-      });
+      const id = 'bg-' + Date.now();
+      appState.budgets.push({ id, name, category, kind: 'pot', legacyOffset: 0 });
+      if (initial > 0) addPosMove(id, 'in', initial, new Date().toISOString().split('T')[0], 'Isi awal');
 
       saveState();
       renderAll();
       document.getElementById('budgetName').value = '';
-      document.getElementById('budgetValue').value = '';
-      showToast(`Pos anggaran “${name}” berhasil ditambahkan.`);
+      document.getElementById('budgetInitial').value = '';
+      showToast(`Pos “${name}” dibuat${initial > 0 ? ` dengan saldo ${formatRupiah(initial)}` : ''}.`);
     });
 
     function deleteBudget(id) {
-      showConfirm('Hapus Pos Anggaran', 'Pos anggaran ini akan dihapus. Transaksi yang memakai pos ini tetap tersimpan, tapi tercatat sebagai tanpa pos.', () => {
+      const bal = posBalance(id);
+      const linked = appState.goals.filter(g => g.budgetId === id).length;
+      const msg = [
+        'Pos ini akan dihapus. Transaksi yang memakai pos ini tetap tersimpan, tapi tercatat sebagai tanpa pos.',
+        bal > 0 ? `Saldonya (${formatRupiah(bal)}) kembali ke saldo utama.` : '',
+        linked ? `${linked} target yang tertaut akan dilepas dan progresnya kembali ke Rp 0.` : ''
+      ].filter(Boolean).join(' ');
+      showConfirm('Hapus Pos', msg, () => {
         appState.transactions.forEach(t => {
           if (t.type === 'expense' && resolvePos(t) === id) t.budgetId = '';
         });
+        appState.posMoves = appState.posMoves.filter(m => m.budgetId !== id);
+        appState.goals.forEach(g => { if (g.budgetId === id) { g.budgetId = ''; g.currentAmount = 0; } });
         appState.budgets = appState.budgets.filter(b => b.id !== id);
         saveState();
         renderAll();
-        showToast('Pos anggaran dihapus.');
+        showToast('Pos dihapus.');
       });
     }
 
-    function calculateBudgetUsage(budget) {
-      const { totalIncome } = getFinancialMetrics();
-      const limit = budget.mode === 'percent'
-        ? (totalIncome * Number(budget.value)) / 100
-        : Number(budget.value);
-
-      const used = periodTransactions().filter(t => t.type === 'expense' && resolvePos(t) === budget.id);
-      const spent = used.reduce((sum, t) => sum + Number(t.amount), 0);
-
-      const pct = limit > 0 ? Math.round((spent / limit) * 100) : (spent > 0 ? 100 : 0);
-      return { limit, spent, remaining: limit - spent, pct, count: used.length };
+    function deletePosMove(id) {
+      const m = appState.posMoves.find(m => m.id === id);
+      if (!m) return;
+      showConfirm('Hapus riwayat ini?',
+        `${m.type === 'in' ? 'Isi' : 'Tarik'} ${formatRupiah(m.amount)} akan dibatalkan dan saldo pos dihitung ulang.`, () => {
+          appState.posMoves = appState.posMoves.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Riwayat pos dihapus.');
+        });
     }
+
+    // Modal isi / tarik
+    function openPosMoveModal(budgetId, type) {
+      const b = appState.budgets.find(b => b.id === budgetId);
+      if (!b) return;
+      const isIn = type === 'in';
+      document.getElementById('posMoveId').value = budgetId;
+      document.getElementById('posMoveType').value = type;
+      document.getElementById('posMoveTitle').textContent = isIn ? `Isi pos “${b.name}”` : `Tarik dari pos “${b.name}”`;
+      document.getElementById('posMoveFromLabel').textContent = isIn ? 'Dari saldo utama' : `Dari pos ${b.name}`;
+      document.getElementById('posMoveFromValue').textContent = formatRupiah(isIn ? mainBalance() : posBalance(budgetId));
+      document.getElementById('posMoveToLabel').textContent = isIn ? `Ke pos ${b.name}` : 'Ke saldo utama';
+      document.getElementById('posMoveToValue').textContent = formatRupiah(isIn ? posBalance(budgetId) : mainBalance());
+      document.getElementById('posMoveSubmit').textContent = isIn ? 'Isi Pos' : 'Tarik Saldo';
+      document.getElementById('posMoveAmount').value = '';
+      document.getElementById('posMoveNote').value = '';
+      document.getElementById('posMoveDate').value = new Date().toISOString().split('T')[0];
+      const modal = document.getElementById('posMoveModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('posMoveAmount').focus();
+    }
+
+    function closePosMoveModal() {
+      const modal = document.getElementById('posMoveModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fillPosMoveAll() {
+      const id = document.getElementById('posMoveId').value;
+      const isIn = document.getElementById('posMoveType').value === 'in';
+      const max = Math.max(isIn ? mainBalance() : posBalance(id), 0);
+      document.getElementById('posMoveAmount').value = max || '';
+    }
+
+    document.getElementById('posMoveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('posMoveId').value;
+      const type = document.getElementById('posMoveType').value;
+      const amount = parseFloat(document.getElementById('posMoveAmount').value);
+      const date = document.getElementById('posMoveDate').value;
+      const note = document.getElementById('posMoveNote').value.trim();
+      if (isNaN(amount) || amount <= 0 || !date) {
+        showToast('Masukkan nominal dan tanggal yang valid.', 'error');
+        return;
+      }
+      const max = type === 'in' ? mainBalance() : posBalance(id);
+      if (amount > max) {
+        showToast(type === 'in'
+          ? `Saldo utama cuma ${formatRupiah(max)}. Catat uang masuk dulu atau kecilkan nominal.`
+          : `Saldo pos cuma ${formatRupiah(max)}.`, 'error');
+        return;
+      }
+      addPosMove(id, type, amount, date, note);
+      saveState();
+      closePosMoveModal();
+      renderAll();
+      showToast(type === 'in'
+        ? `${formatRupiah(amount)} masuk ke pos “${posName(id)}”.`
+        : `${formatRupiah(amount)} kembali ke saldo utama.`);
+    });
 
     function renderBudgets() {
       const grid = document.getElementById('budgetCardsGrid');
       const overviewList = document.getElementById('overviewBudgetList');
 
       if (appState.budgets.length === 0) {
-        grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-6 border border-dashed border-slate-300">${emptyState('m-koin', 'Belum ada pos anggaran. Bikin pos pertamamu di formulir sebelah.')}</div>`;
-        overviewList.innerHTML = emptyState('m-koin', 'Belum ada pos anggaran.', 'w-12 h-12');
+        grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-6 border border-dashed border-slate-300">${emptyState('m-koin', 'Belum ada pos. Bikin pos pertamamu di formulir sebelah, lalu isi saldonya dari saldo utama.')}</div>`;
+        overviewList.innerHTML = emptyState('m-koin', 'Belum ada pos.', 'w-12 h-12');
         return;
       }
 
+      const periodWord = selectedPeriod === 'all' ? 'semua waktu' : 'bulan ini';
+
       grid.innerHTML = appState.budgets.map(b => {
-        const { limit, spent, remaining, pct, count } = calculateBudgetUsage(b);
-        const clampedWidth = Math.min(pct, 100);
-
-        let barColor = 'bg-emerald-500';
-        let badgeClass = 'bg-emerald-50 text-emerald-700';
-        let statusText = 'Aman';
-
-        if (pct > 100) {
-          barColor = 'bg-rose-500';
-          badgeClass = 'bg-rose-50 text-rose-700';
-          statusText = 'Overbudget!';
-        } else if (pct >= 80) {
-          barColor = 'bg-amber-500';
-          badgeClass = 'bg-amber-50 text-amber-700';
-          statusText = 'Mendekati Batas';
-        }
+        const bal = posBalance(b.id);
+        const { spent, count } = posPeriodUsage(b.id);
+        const goals = appState.goals.filter(g => g.budgetId === b.id);
+        const history = posHistory(b.id).slice(0, 3);
 
         return `
-          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <div>
-                  <span class="text-[11px] font-semibold text-slate-400">Kategori: ${escapeHtml(b.category)}</span>
-                  <h4 class="font-display font-bold text-base text-slate-900">${escapeHtml(b.name)}</h4>
-                </div>
-                <button onclick="deleteBudget('${b.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus pos">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[11px] font-semibold text-slate-400">Kategori: ${escapeHtml(b.category)}</span>
+                <h4 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(b.name)}</h4>
               </div>
-
-              <div class="flex items-center justify-between text-xs mb-2">
-                <span class="px-2 py-0.5 rounded-md font-semibold ${badgeClass}">${statusText} (${pct}%)</span>
-                <span class="text-slate-500">${b.mode === 'percent' ? `${b.value}% dari pemasukan` : 'Pagu Tetap'}</span>
-              </div>
-
-              <!-- Progress Bar -->
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3">
-                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${clampedWidth}%"></div>
-              </div>
+              <button onclick="deleteBudget('${b.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus pos">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <div>
-                <span class="text-slate-400 block">Terpakai</span>
-                <span class="font-bold text-slate-800">${formatRupiah(spent)}</span>
-              </div>
-              <div class="text-right">
-                <span class="text-slate-400 block">${remaining >= 0 ? 'Sisa Pagu' : 'Selisih Lebih'}</span>
-                <span class="font-bold ${remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(Math.abs(remaining))}</span>
-              </div>
+            <p class="text-[11px] text-slate-500 mt-3">Saldo</p>
+            <p class="font-display font-bold text-2xl ${bal < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRupiah(bal)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">Keluar ${periodWord}: <strong class="text-slate-700">${formatRupiah(spent)}</strong> (${count}×)</p>
+            ${goals.length ? `<p class="text-xs text-brand-700 font-semibold mt-1">Tertaut ke target: ${goals.map(g => escapeHtml(g.name)).join(', ')}</p>` : ''}
+
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button onclick="openPosMoveModal('${b.id}','in')" class="py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Isi</span>
+              </button>
+              <button onclick="openPosMoveModal('${b.id}','out')" ${bal <= 0 ? 'disabled' : ''} class="py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                <i data-lucide="minus" class="w-4 h-4"></i><span>Tarik</span>
+              </button>
             </div>
-            <div class="mt-1 flex justify-between text-[11px] text-slate-400">
-              <span>${count ? `Dipakai ${count}× periode ini` : 'Belum dipakai periode ini'}</span>
-              <span>Total Alokasi: ${formatRupiah(limit)}</span>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <p class="text-[11px] font-semibold text-slate-400 mb-1.5">Riwayat terakhir</p>
+              ${history.length ? `<ul class="space-y-1.5">${history.map(h => `
+                <li class="flex items-center justify-between gap-2 text-xs">
+                  <span class="min-w-0 truncate text-slate-600">${escapeHtml(h.label)} <span class="text-slate-400">${formatDateID(h.date)}</span></span>
+                  <span class="flex items-center gap-1 shrink-0">
+                    <span class="font-semibold ${h.sign > 0 ? 'text-emerald-600' : 'text-rose-600'}">${h.sign > 0 ? '+' : '−'} ${formatRupiah(h.amount)}</span>
+                    ${h.kind === 'move' ? `<button onclick="deletePosMove('${h.id}')" class="p-0.5 rounded text-slate-300 hover:text-rose-600" title="Batalkan" aria-label="Batalkan riwayat ini"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                  </span>
+                </li>`).join('')}</ul>` : '<p class="text-xs text-slate-400">Belum ada isi atau pemakaian.</p>'}
             </div>
           </div>
         `;
       }).join('');
 
       // Ringkasan singkat di tab Overview
-      overviewList.innerHTML = appState.budgets.slice(0, 4).map(b => {
-        const { limit, spent, pct, count } = calculateBudgetUsage(b);
-        const barColor = pct > 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+      overviewList.innerHTML = appState.budgets.slice(0, 5).map(b => {
+        const bal = posBalance(b.id);
+        const { spent, count } = posPeriodUsage(b.id);
         return `
-          <div>
-            <div class="flex justify-between text-xs font-medium mb-1">
-              <span class="text-slate-700 font-semibold">${escapeHtml(b.name)} <span class="text-slate-400 font-normal">(${count}× dipakai)</span></span>
-              <span class="text-slate-600">${formatRupiah(spent)} / ${formatRupiah(limit)} (${pct}%)</span>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(b.name)}</p>
+              <p class="text-[11px] text-slate-500">Keluar ${periodWord} ${formatRupiah(spent)} (${count}×)</p>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(pct, 100)}%"></div>
-            </div>
+            <span class="font-display font-bold whitespace-nowrap ${bal < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRupiah(bal)}</span>
           </div>
         `;
       }).join('');
@@ -1770,6 +1950,7 @@
       const targetAmount = parseFloat(document.getElementById('goalTargetAmount').value);
       const currentAmount = parseFloat(document.getElementById('goalCurrentAmount').value) || 0;
       const deadline = document.getElementById('goalDeadline').value;
+      const budgetId = document.getElementById('goalBudget').value;
 
       if (!name || isNaN(targetAmount) || targetAmount <= 0) {
         showToast('Masukkan nama target dan nominal tujuan yang valid.', 'error');
@@ -1780,8 +1961,9 @@
         id: 'gl-' + Date.now(),
         name,
         targetAmount,
-        currentAmount,
-        deadline
+        currentAmount: budgetId ? 0 : currentAmount,
+        deadline,
+        budgetId
       });
 
       saveState();
@@ -1790,12 +1972,51 @@
       document.getElementById('goalTargetAmount').value = '';
       document.getElementById('goalCurrentAmount').value = '0';
       document.getElementById('goalDeadline').value = '';
-      showToast(`Target “${name}” berhasil dibuat.`);
+      showToast(budgetId ? `Target “${name}” dibuat dan tertaut ke pos “${posName(budgetId)}”.` : `Target “${name}” berhasil dibuat.`);
     });
+
+    // Progres target: kalau tertaut ke pos, ikut saldo pos
+    function goalLinkedPos(g) {
+      return g.budgetId && appState.budgets.some(b => b.id === g.budgetId) ? g.budgetId : '';
+    }
+    function goalSaved(g) {
+      const pos = goalLinkedPos(g);
+      return pos ? Math.max(posBalance(pos), 0) : Number(g.currentAmount) || 0;
+    }
+
+    function populateGoalBudgetSelect() {
+      const sel = document.getElementById('goalBudget');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Tidak ditautkan (isi manual)</option>' +
+        appState.budgets.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
+      sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+      toggleGoalInitialField();
+    }
+
+    function toggleGoalInitialField() {
+      const linked = !!document.getElementById('goalBudget').value;
+      document.getElementById('goalInitialField').classList.toggle('hidden', linked);
+      document.getElementById('goalBudgetHint').textContent = appState.budgets.length === 0
+        ? 'Belum ada pos. Bikin pos dulu di atas kalau mau target ikut saldo pos.'
+        : linked
+          ? 'Progres target = saldo pos ini. Kalau pos dipakai, progresnya ikut berkurang.'
+          : 'Tanpa tautan, progres diisi manual lewat tombol Tambah Progres Dana.';
+    }
+
+    function setGoalPos(goalId, budgetId) {
+      const g = appState.goals.find(g => g.id === goalId);
+      if (!g) return;
+      if (!budgetId && goalLinkedPos(g)) g.currentAmount = goalSaved(g);
+      g.budgetId = budgetId;
+      saveState();
+      renderAll();
+      showToast(budgetId ? `Target tertaut ke pos “${posName(budgetId)}”.` : 'Tautan pos dilepas. Progres disimpan sebagai angka manual.');
+    }
 
     function openProgressModal(goalId) {
       const goal = appState.goals.find(g => g.id === goalId);
       if (!goal) return;
+      if (goalLinkedPos(goal)) { openPosMoveModal(goal.budgetId, 'in'); return; }
 
       document.getElementById('progressGoalId').value = goal.id;
       document.getElementById('progressGoalName').textContent = `${goal.name} (Terkumpul: ${formatRupiah(goal.currentAmount)} / ${formatRupiah(goal.targetAmount)})`;
@@ -1836,7 +2057,7 @@
           amount: addVal,
           category: 'Tabungan/Investasi',
           note: `Alokasi target: ${goal.name}`,
-          budgetId: suggestPosForCategory('Tabungan/Investasi')
+          budgetId: ''
         });
       }
 
@@ -1866,9 +2087,13 @@
       }
 
       grid.innerHTML = appState.goals.map(g => {
-        const pct = g.targetAmount > 0 ? Math.min(Math.round((g.currentAmount / g.targetAmount) * 100), 100) : 0;
-        const isDone = g.currentAmount >= g.targetAmount;
-        const remaining = Math.max(g.targetAmount - g.currentAmount, 0);
+        const saved = goalSaved(g);
+        const linkedPos = goalLinkedPos(g);
+        const pct = g.targetAmount > 0 ? Math.min(Math.round((saved / g.targetAmount) * 100), 100) : 0;
+        const isDone = saved >= g.targetAmount;
+        const remaining = Math.max(g.targetAmount - saved, 0);
+        const posOptions = '<option value="">Tidak ditautkan</option>' + appState.budgets
+          .map(b => `<option value="${escapeHtml(b.id)}" ${b.id === linkedPos ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('');
 
         return `
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
@@ -1886,7 +2111,7 @@
               </div>
 
               <div class="flex items-baseline justify-between my-2">
-                <span class="font-display font-bold text-lg text-brand-700">${formatRupiah(g.currentAmount)}</span>
+                <span class="font-display font-bold text-lg text-brand-700">${formatRupiah(saved)}</span>
                 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700">${pct}%</span>
               </div>
 
@@ -1898,12 +2123,18 @@
                 <span>Target: <strong class="text-slate-700">${formatRupiah(g.targetAmount)}</strong></span>
                 <span>Kurang: <strong class="text-slate-700">${formatRupiah(remaining)}</strong></span>
               </div>
+
+              <label class="flex items-center gap-2 text-xs text-slate-500 mb-4">
+                <span class="shrink-0">Ikut saldo pos</span>
+                <select onchange="setGoalPos('${g.id}', this.value)" ${appState.budgets.length ? '' : 'disabled'}
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">${posOptions}</select>
+              </label>
             </div>
 
             <button onclick="openProgressModal('${g.id}')"
               class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200/70 transition flex items-center justify-center gap-1.5">
               <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Tambah Progres Dana</span>
+              <span>${linkedPos ? `Isi pos ${escapeHtml(posName(linkedPos))}` : 'Tambah Progres Dana'}</span>
             </button>
           </div>
         `;
@@ -1911,12 +2142,13 @@
 
       // Ringkasan singkat di Overview
       overviewList.innerHTML = appState.goals.slice(0, 4).map(g => {
-        const pct = g.targetAmount > 0 ? Math.min(Math.round((g.currentAmount / g.targetAmount) * 100), 100) : 0;
+        const saved = goalSaved(g);
+        const pct = g.targetAmount > 0 ? Math.min(Math.round((saved / g.targetAmount) * 100), 100) : 0;
         return `
           <div>
             <div class="flex justify-between text-xs font-medium mb-1">
-              <span class="text-slate-700 font-semibold">${escapeHtml(g.name)}</span>
-              <span class="text-brand-700 font-semibold">${formatRupiah(g.currentAmount)} / ${formatRupiah(g.targetAmount)} (${pct}%)</span>
+              <span class="text-slate-700 font-semibold">${escapeHtml(g.name)}${goalLinkedPos(g) ? ` <span class="text-slate-400 font-normal">(pos ${escapeHtml(posName(g.budgetId))})</span>` : ''}</span>
+              <span class="text-brand-700 font-semibold">${formatRupiah(saved)} / ${formatRupiah(g.targetAmount)} (${pct}%)</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
@@ -2237,7 +2469,7 @@
     function confirmResetDemo() {
       showConfirm(
         'Mulai dari nol?',
-        'Semua transaksi, pos anggaran, dan target akan dihapus. Kategori tetap ada.',
+        'Semua transaksi, pos beserta saldonya, dan target akan dihapus.',
         () => {
           appState = getDefaultState();
           cancelEditTransaction();
